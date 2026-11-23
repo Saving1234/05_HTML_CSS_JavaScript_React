@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML·CSS·JS 수업 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Do+Hyeon&display=swap">
+<style>
+/* Layout: 학습 노트 — 상단 요약, 과목별 탭 색(HTML 주황 / CSS 파랑 / JS 노랑), 주제 카드 그리드, 하단 검색 가능한 용어 사전 */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#1b2230; --muted:#5b6578; --line:#dde2ea;
+  --html:#d9541e; --css:#2563c9; --js:#a97d00; --warn:#b42318; --code-bg:#eef1f6;
+  --font-display:"Do Hyeon","IBM Plex Sans KR",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --surface:#1a2029; --fg:#e6e9ef; --muted:#9aa4b5; --line:#2c3440;
+  --html:#ff7a45; --css:#6ea2ff; --js:#e8bd3a; --warn:#ff7b6e; --code-bg:#0e1218; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --surface:#1a2029; --fg:#e6e9ef; --muted:#9aa4b5; --line:#2c3440;
+  --html:#ff7a45; --css:#6ea2ff; --js:#e8bd3a; --warn:#ff7b6e; --code-bg:#0e1218; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0} [hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:30px}
+h3{font-size:20px}
+code,pre{font-family:var(--font-mono);font-size:13px}
+p code,li code,td code{background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:10px 0 0;line-height:1.55}
+a{color:inherit}
+
+header.top{padding-block:40px 20px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lede{color:var(--muted);max-width:62ch;margin:10px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.stat{display:flex;align-items:baseline;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:14px}
+.stat b{font-variant-numeric:tabular-nums;font-size:18px}
+.stat.h b{color:var(--html)} .stat.c b{color:var(--css)} .stat.j b{color:var(--js)}
+
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.toc a{white-space:nowrap;text-decoration:none;font-size:14px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--fg);outline:none}
+nav.toc a .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+
+section.subject{margin-top:48px;scroll-margin-top:64px}
+.subject-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding-bottom:10px;border-bottom:3px solid var(--accent)}
+.subject-head .path{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.subject-head p{flex-basis:100%;margin:0;color:var(--muted)}
+#html{--accent:var(--html)} #css{--accent:var(--css)} #js{--accent:var(--js)} #traps{--accent:var(--warn)} #glossary{--accent:var(--fg)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h3{display:flex;gap:10px;align-items:baseline}
+.card h3 .no{font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:600}
+.card .file{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin:2px 0 6px;word-break:break-all}
+.card ul{margin:6px 0 0;padding-left:18px}
+.card li{margin:3px 0}
+.card li::marker{color:var(--accent)}
+.term{font-weight:700;color:var(--accent)}
+.card.wide{grid-column:1/-1}
+
+.cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.cmp th{font-weight:700;color:var(--muted);font-size:12.5px}
+.tbl{overflow-x:auto}
+
+.trap{border-left:3px solid var(--warn)}
+.trap .where{font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+
+.gl-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.gl-tools input{flex:1 1 240px;min-width:0;font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.gl-tools input:focus-visible{outline:2px solid var(--css);outline-offset:1px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.filters button:focus-visible{outline:2px solid var(--css);outline-offset:2px}
+#glossTable{width:100%;border-collapse:collapse;margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#glossTable th,#glossTable td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+#glossTable th{font-size:12px;letter-spacing:.06em;color:var(--muted)}
+#glossTable td:first-child{font-weight:700;white-space:nowrap}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.tag.HTML{color:var(--html)} .tag.CSS{color:var(--css)} .tag.JS{color:var(--js)}
+#glossCount{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:560px){#glossTable td:first-child{white-space:normal}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">05_HTML_CSS_JavaScript · 수업 자료 전체 정리</div>
+  <h1>HTML · CSS · JavaScript 수업 노트</h1>
+  <p class="lede">이 저장소의 강의 파일, 연습문제, 직접 작성한 코드에서 다룬 내용을 주제별로 묶었습니다. 각 카드 위의 회색 경로는 해당 내용이 나오는 파일입니다. 맨 아래 용어 사전은 검색할 수 있습니다.</p>
+  <div class="stats">
+    <span class="stat h"><b>9</b> HTML 강의 파일</span>
+    <span class="stat c"><b>21</b> CSS 강의 파일</span>
+    <span class="stat j"><b>27</b> JS 실습 파일</span>
+    <span class="stat"><b>14</b> 연습문제</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <a href="#html"><span class="dot" style="background:var(--html)"></span>HTML</a>
+  <a href="#css"><span class="dot" style="background:var(--css)"></span>CSS</a>
+  <a href="#js"><span class="dot" style="background:var(--js)"></span>JavaScript</a>
+  <a href="#traps"><span class="dot" style="background:var(--warn)"></span>헷갈리기 쉬운 점</a>
+  <a href="#glossary"><span class="dot" style="background:var(--fg)"></span>용어 사전</a>
+</nav>
+
+<!-- ================= HTML ================= -->
+<section class="subject" id="html">
+  <div class="subject-head">
+    <h2>HTML</h2><span class="path">lecture/01_html/</span>
+    <p>웹 문서의 뼈대. 태그(요소)와 속성으로 내용의 구조와 의미를 표현합니다.</p>
+  </div>
+  <div class="grid">
+    <article class="card">
+      <h3><span class="no">01</span>글자 관련 태그</h3>
+      <div class="file">01_글자관련태그.html</div>
+      <ul>
+        <li><code>h1</code>~<code>h6</code> 제목, <code>hr</code> 구분선, <code>br</code> 줄바꿈</li>
+        <li><code>p</code>는 공백을 한 칸으로 합침, <code>pre</code>는 입력한 그대로 표시</li>
+        <li>강조: <code>strong</code>/<code>b</code>(굵게), <code>em</code>/<code>i</code>(기울임), <code>mark</code>, <code>u</code>, <code>s</code>, <code>small</code>, <code>sub</code>/<code>sup</code></li>
+        <li><code>abbr title="…"</code> 약어 설명, <code>blockquote cite</code> 인용</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">02</span>목록 관련 태그</h3>
+      <div class="file">2_목록관련태그.html</div>
+      <ul>
+        <li><code>ul</code> 순서 없는 목록, <code>ol</code> 순서 있는 목록, 항목은 <code>li</code></li>
+        <li><code>ol</code> 속성: <code>type="a|A|i|I|1"</code>, <code>start</code>, <code>reversed</code></li>
+        <li><code>dl</code> 설명 목록: <code>dt</code>(용어) + <code>dd</code>(설명)</li>
+        <li><span class="term">Emmet</span> 축약: <code>ul&gt;li*4</code>, <code>table&gt;(tr&gt;td*2)*4</code></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">03</span>표 관련 태그</h3>
+      <div class="file">3_표_관련태그.html</div>
+      <ul>
+        <li><code>table</code> &gt; <code>tr</code>(행) &gt; <code>th</code>(제목 셀) / <code>td</code>(일반 셀)</li>
+        <li><code>caption</code> 표 제목</li>
+        <li><span class="term">셀 병합</span>: <code>colspan</code>(열 합치기), <code>rowspan</code>(행 합치기)</li>
+        <li>구조 구분: <code>thead</code> / <code>tbody</code> / <code>tfoot</code></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">04</span>영역 관련 태그</h3>
+      <div class="file">4_영역관련태그.html</div>
+      <ul>
+        <li><span class="term">블록 요소</span>: 새 줄에서 시작, 가로 전체 차지 (<code>div</code>, <code>p</code>, <code>pre</code>)</li>
+        <li><span class="term">인라인 요소</span>: 같은 줄에 이어짐, width/height 무시 (<code>span</code>)</li>
+        <li><code>iframe</code>: 다른 HTML 페이지를 현재 페이지에 삽입 (<code>src</code>, <code>title</code>, <code>allow</code>, <code>allowfullscreen</code>)</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">05</span>이미지 · 미디어</h3>
+      <div class="file">5_이미지관련태그.html · 6_미디어관련태그.html</div>
+      <ul>
+        <li><code>img src</code> (닫는 태그 없음), <code>alt</code> = 대체 텍스트(화면낭독기·경로 오류 대비)</li>
+        <li>크기: 고정 단위 <code>px</code> vs 가변 단위 <code>%</code>(부모 기준)</li>
+        <li><span class="term">이미지 맵</span>: <code>usemap</code> + <code>map</code> + <code>area shape coords href</code></li>
+        <li><code>figure</code> + <code>figcaption</code> 이미지 설명</li>
+        <li><code>audio</code> / <code>video</code> + <code>controls</code>, <code>loop</code> (HTML5부터 플러그인 없이 재생)</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">06</span>하이퍼링크</h3>
+      <div class="file">7_하이퍼링크관련태그.html</div>
+      <ul>
+        <li><code>a href</code> (anchor 태그): 상대 경로·외부 URL 모두 가능</li>
+        <li><code>target="_self"</code> 현재 탭, <code>"_blank"</code> 새 탭</li>
+        <li>이미지를 <code>a</code>로 감싸 이미지 링크</li>
+        <li><span class="term">페이지 내 앵커</span>: <code>id="content1"</code> 부여 후 <code>href="#content1"</code>로 이동</li>
+      </ul>
+    </article>
+    <article class="card wide">
+      <h3><span class="no">07</span>폼 관련 태그</h3>
+      <div class="file">8_폼관련태그.html · 99_설문조사지_예제.html</div>
+      <div class="grid" style="margin-top:6px">
+        <ul style="margin:0">
+          <li><code>form action="경로" method="get|post"</code>
+            <br><span class="term">GET</span>: 데이터가 URL에 보임(기본값) · <span class="term">POST</span>: URL에 안 보임(비밀번호 등)</li>
+          <li><code>label for="id"</code>로 입력칸과 연결, <code>fieldset</code> + <code>legend</code>로 그룹 묶기</li>
+          <li>공통 속성: <code>name</code>(서버로 보낼 키), <code>value</code>, <code>placeholder</code>, <code>required</code>, <code>autofocus</code>, <code>checked</code>, <code>selected</code></li>
+          <li><code>select</code>+<code>option</code>(드롭다운, <code>size</code>, <code>multiple</code>), <code>textarea</code>(여러 줄)</li>
+        </ul>
+        <div class="tbl"><table class="cmp">
+          <tr><th>분류</th><th>input type</th></tr>
+          <tr><td>텍스트</td><td><code>text password search url email tel</code></td></tr>
+          <tr><td>숫자</td><td><code>number</code>, <code>range</code> (<code>min max step</code>)</td></tr>
+          <tr><td>날짜</td><td><code>date month week time datetime-local</code></td></tr>
+          <tr><td>선택</td><td><code>radio</code>(name 같으면 하나만), <code>checkbox</code>(여러 개)</td></tr>
+          <tr><td>기타</td><td><code>color file hidden</code></td></tr>
+          <tr><td>버튼</td><td><code>button submit reset</code></td></tr>
+        </table></div>
+      </div>
+      <pre>&lt;!-- ★ button 태그는 type을 안 쓰면 기본값이 submit 이다 --&gt;
+&lt;button&gt;제출&lt;/button&gt;               &lt;!-- 폼을 전송함 --&gt;
+&lt;button type="button"&gt;그냥 버튼&lt;/button&gt; &lt;!-- 전송 안 함 --&gt;</pre>
+    </article>
+  </div>
+</section>
+
+<!-- ================= CSS ================= -->
+<section class="subject" id="css">
+  <div class="subject-head">
+    <h2>CSS</h2><span class="path">lecture/00_css/lecture/</span>
+    <p>HTML 요소의 모양과 배치를 정하는 스타일 언어. <code>선택자 { 속성: 값; }</code> 형태로 씁니다.</p>
+  </div>
+  <div class="grid">
+    <article class="card">
+      <h3><span class="no">00</span>CSS 개요</h3>
+      <div class="file">0_CSS개요.html</div>
+      <ul>
+        <li>적용 방법 3가지: <span class="term">인라인</span>(<code>style=""</code>), <span class="term">내부 스타일 시트</span>(<code>&lt;style&gt;</code>), <span class="term">외부 스타일 시트</span>(<code>&lt;link&gt;</code>, 실무 기본)</li>
+        <li><span class="term">캐스케이딩</span>: 규칙이 겹치면 더 구체적인 쪽이 적용</li>
+        <li>색상 표기: 이름, <code>#hex</code>, <code>rgb()</code>, <code>rgba()</code>(투명도), <code>hsl()</code>(색조·채도·명도)</li>
+      </ul>
+      <div class="tbl"><table class="cmp">
+        <tr><th>단위</th><th>기준</th></tr>
+        <tr><td><code>px</code></td><td>고정 크기</td></tr>
+        <tr><td><code>%</code></td><td>부모 요소 크기</td></tr>
+        <tr><td><code>em</code></td><td>부모 글자 크기 (중첩되면 곱해짐)</td></tr>
+        <tr><td><code>rem</code></td><td>root(html) 글자 크기, 기본 16px</td></tr>
+        <tr><td><code>vw</code>/<code>vh</code></td><td>화면(viewport) 너비/높이</td></tr>
+      </table></div>
+    </article>
+    <article class="card">
+      <h3><span class="no">01</span>선택자</h3>
+      <div class="file">1-1_css선택자.html · selector2.css</div>
+      <ul>
+        <li>기본: 전체 <code>*</code>, 태그 <code>li</code>, 아이디 <code>#id</code>(문서에 하나), 클래스 <code>.class</code>(가장 많이 씀)</li>
+        <li>속성: <code>[a="v"]</code> 일치, <code>^=</code> 시작, <code>$=</code> 끝, <code>*=</code> 포함</li>
+        <li>관계: 자식 <code>&gt;</code>, 후손 <code>(공백)</code>, 인접 형제 <code>+</code>, 일반 형제 <code>~</code></li>
+        <li>구조 가상 클래스: <code>:first-child</code>, <code>:last-child</code>, <code>:nth-child(2n)</code>, <code>:not()</code></li>
+        <li>상태 가상 클래스: <code>:hover</code>, <code>:active</code>, <code>:focus</code>, <code>:checked</code></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">01-2</span>선택자 우선순위</h3>
+      <div class="file">1-2_선택자_우선순위.html</div>
+      <ul>
+        <li>같은 순위면 <b>나중에 쓴 것</b>이 이긴다</li>
+        <li>순위가 다르면 순서 상관없이 <b>더 구체적인 쪽</b>이 이긴다</li>
+        <li>선택자를 겹칠수록 구체적 → <span class="term">명시도(specificity)</span></li>
+        <li><code>!important</code>는 모든 규칙을 이김 (남용 금지)</li>
+      </ul>
+      <pre>!important &gt; 인라인 &gt; #id &gt; .class·:hover·[속성] &gt; 태그 &gt; *</pre>
+    </article>
+    <article class="card">
+      <h3><span class="no">02</span>글꼴 · 텍스트 · 문단</h3>
+      <div class="file">2_글꼴관련스타일 · 3_텍스트스타일 · 4_문단스타일</div>
+      <ul>
+        <li>글꼴: <code>font-family</code>(웹 폰트), <code>font-size</code>, <code>font-weight</code>, <code>font-variant</code>, <code>font-style</code>, 단축 <code>font</code></li>
+        <li>텍스트: <code>color</code>, <code>text-decoration</code>, <code>text-transform</code>, <code>text-shadow</code>, <code>letter-spacing</code>, <code>word-spacing</code></li>
+        <li><code>white-space</code>: <code>normal</code> / <code>nowrap</code> / <code>pre</code> / <code>pre-line</code> / <code>pre-wrap</code></li>
+        <li>문단: <code>direction</code>(ltr/rtl), <code>text-align</code>(left/right/center/justify), <code>line-height</code></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">03</span>목록 · 배경</h3>
+      <div class="file">5_목록스타일 · 6_배경스타일</div>
+      <ul>
+        <li><code>list-style-type</code>: disc, circle, square, none, decimal, decimal-leading-zero, lower/upper-roman, lower/upper-alpha</li>
+        <li><code>list-style-image</code>로 기호 대신 이미지</li>
+        <li><code>background-color</code>, <code>background-clip</code>(어디까지 칠할지)</li>
+        <li><code>background-image</code> + <code>-repeat</code>, <code>-size</code>, <code>-position</code></li>
+        <li><code>background-attachment: fixed</code> 스크롤해도 배경 고정</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">04</span>박스 모델</h3>
+      <div class="file">7-1 · 7-2 · 7-3_레이아웃스타일</div>
+      <ul>
+        <li>안쪽부터 <span class="term">content → padding → border → margin</span></li>
+        <li><code>box-sizing: content-box</code>(기본, width = 내용만) vs <code>border-box</code>(width에 padding·border 포함)</li>
+        <li>흔한 사고: <code>width:100%</code> + padding → 부모를 뚫고 나감</li>
+        <li><code>overflow</code>: visible / hidden / auto(넘칠 때만 스크롤)</li>
+        <li><code>border-style</code>, <code>border-radius</code>, <code>box-shadow: x y blur spread color</code></li>
+        <li><code>margin: 0 auto</code> → width 있는 블록 가운데 정렬</li>
+      </ul>
+      <pre>content-box: 300 + 20×2 + 5×2 = 350px
+border-box : 정확히 300px</pre>
+    </article>
+    <article class="card">
+      <h3><span class="no">05</span>display · position</h3>
+      <div class="file">7-1 · 7-4_레이아웃스타일</div>
+      <ul>
+        <li><code>display</code>: block / inline / inline-block / none</li>
+        <li><code>display:none</code>(자리도 없어짐) vs <code>visibility:hidden</code>(자리는 남음)</li>
+        <li><code>position: relative</code>(부모, 기준점) + <code>absolute</code>(자식) → 부모 기준 배치</li>
+        <li><code>sticky</code>: 스크롤하다 <code>top</code> 위치에 닿으면 고정 (top 필수)</li>
+        <li><code>z-index</code> 클수록 위로, <code>float</code> + <code>clear</code></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">06</span>Flex 레이아웃</h3>
+      <div class="file">7-5_flex레이아웃.html · 00_practice · 02_practice</div>
+      <ul>
+        <li>부모에 <code>display:flex</code> → 자식이 <span class="term">flex item</span> (1차원 배치)</li>
+        <li><code>flex-direction</code>: <span class="term">주 축</span> 방향 (row / column)</li>
+        <li><code>flex-wrap</code>: 넘칠 때 줄바꿈 (기본 nowrap)</li>
+        <li><code>justify-content</code>: 주 축 정렬 (center, space-between …)</li>
+        <li><code>align-items</code>: <span class="term">교차 축</span> 정렬 (기본 stretch)</li>
+        <li><code>gap</code>: 아이템 사이 간격, <code>flex: 1</code>: 남는 공간 나눠 갖기</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">07</span>Grid 레이아웃</h3>
+      <div class="file">7-6_grid레이아웃.html · 00_practice copy</div>
+      <ul>
+        <li>부모에 <code>display:grid</code> → 격자 (2차원 배치)</li>
+        <li><code>grid-template-columns</code> / <code>-rows</code>: 열·행 크기</li>
+        <li><span class="term">fr</span> 단위: 남는 공간을 비율로 (<code>1fr 2fr</code>), <code>repeat(3, 1fr)</code></li>
+        <li><code>grid-column: span 2</code> 여러 칸 차지</li>
+        <li><code>grid-template-areas</code> + <code>grid-area</code>: 이름으로 배치</li>
+        <li><code>repeat(auto-fit, minmax(200px, 1fr))</code>: 열 개수 자동 조절</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">08</span>변형 · 트랜지션 · 애니메이션</h3>
+      <div class="file">8_변형과트랜지션 · 9_애니메이션</div>
+      <ul>
+        <li><code>transform</code>: translate(이동), scale(확대), rotate(회전), skew(기울이기), <code>transform-origin</code></li>
+        <li><code>transition</code>: 변화를 시간에 걸쳐 (<code>-property</code>, <code>-duration</code>, <code>-timing-function</code>, <code>-delay</code>)</li>
+        <li><code>@keyframes</code>로 중간 상태 정의 (from/to 또는 0%~100%)</li>
+        <li><code>animation</code>으로 적용: 이름, 시간, 반복(<code>infinite</code>), <code>direction</code>(alternate …)</li>
+      </ul>
+      <pre>@keyframes spin { to { transform: rotate(360deg); } }
+.loader { animation: spin 1s linear infinite; }</pre>
+    </article>
+    <article class="card">
+      <h3><span class="no">09</span>시맨틱 태그</h3>
+      <div class="file">10_시멘틱태그.html</div>
+      <ul>
+        <li><code>header</code>, <code>nav</code>, <code>main</code>, <code>section</code>, <code>article</code>, <code>aside</code>, <code>footer</code></li>
+        <li>의미를 가진 태그. CSS는 div와 같고 이름만 다름 (기본은 block 요소)</li>
+        <li>쓰는 이유: 검색 엔진, 화면 낭독기(접근성), 코드 가독성</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">10</span>반응형 웹</h3>
+      <div class="file">11_반응형웹.html</div>
+      <ul>
+        <li><span class="term">뷰포트</span> 메타: <code>width=device-width, initial-scale=1.0</code></li>
+        <li><span class="term">미디어 쿼리</span>: <code>@media (min-width: 768px)</code> 태블릿, <code>1024px</code> 데스크톱</li>
+        <li><span class="term">모바일 우선</span>: 기본 스타일은 모바일, 넓어지면 덧씌우기</li>
+        <li>유동형 이미지(<code>max-width:100%</code>), 유동형 그리드, 반응형 네비게이션</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">11</span>CSS 프레임워크</h3>
+      <div class="file">99_CSS프레임워크_참고.html</div>
+      <ul>
+        <li><span class="term">Bootstrap</span>: 완성된 부품을 가져다 씀 (<code>btn btn-primary</code>)</li>
+        <li><span class="term">Tailwind</span>: 작은 조각을 조립 (<code>bg-blue-600 px-4 py-2</code>, 내부는 rem)</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">12</span>HTML에서 JS 실행</h3>
+      <div class="file">99_HTML_JavaScript.html</div>
+      <ul>
+        <li><code>&lt;script&gt;</code> 태그 안에 JS 작성</li>
+        <li><code>document.querySelector(".클래스")</code>로 요소 찾기</li>
+        <li><code>addEventListener("click", 함수)</code>로 클릭 이벤트 처리</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- ================= JS ================= -->
+<section class="subject" id="js">
+  <div class="subject-head">
+    <h2>JavaScript</h2><span class="path">03_javascript/01_core/</span>
+    <p>자바와 비교하며 배운 JS 핵심 문법. 동적 타입 · 약타입 · 프로토타입 기반 언어입니다.</p>
+  </div>
+  <div class="grid">
+    <article class="card">
+      <h3><span class="no">01</span>데이터 타입</h3>
+      <div class="file">01_core_variable/01_data_type.js</div>
+      <ul>
+        <li><span class="term">원시 타입</span>: number, string, boolean, undefined, null, symbol, bigint</li>
+        <li><span class="term">객체 타입</span>: 그 밖의 모든 값 (객체, 배열, 함수)</li>
+        <li>number 하나로 정수·실수 표현, 특수값 <code>Infinity</code>, <code>-Infinity</code>, <code>NaN</code></li>
+        <li>문자열: <code>''</code>, <code>""</code>, <code>``</code>. <span class="term">템플릿 리터럴</span>은 <code>${표현식}</code>과 여러 줄 가능</li>
+        <li><code>typeof</code>: 값의 타입을 문자열로 알려줌</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">02</span>undefined와 null</h3>
+      <div class="file">02_undifined_and_null.js</div>
+      <ul>
+        <li><code>undefined</code>: 값이 할당된 적 없음 (엔진이 넣어줌, 선언만 한 변수)</li>
+        <li><code>null</code>: 개발자가 <b>의도적으로</b> "값 없음"을 표시</li>
+        <li><code>typeof null === 'object'</code> → 언어 초기의 구현 실수</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">03</span>동적 타입 · 타입 변환</h3>
+      <div class="file">03_dymamically_typed · 04_implict_coercion · 05_expict_coreion</div>
+      <ul>
+        <li><span class="term">정적 타입</span>(컴파일 시 검사: Java) vs <span class="term">동적 타입</span>(실행 시 검사: JS, Python)</li>
+        <li><span class="term">강타입</span>(타입 다르면 오류) vs <span class="term">약타입</span>(알아서 변환: JS)</li>
+        <li><span class="term">암묵적 변환</span>: <code>10 + '20'</code> → <code>'1020'</code>, <code>10 - '20'</code> → <code>-10</code></li>
+        <li><span class="term">Falsy</span> 6개: <code>false 0 '' null undefined NaN</code>. 나머지는 Truthy (<code>[]</code>, <code>{}</code>도 참)</li>
+        <li><span class="term">명시적 변환</span>: <code>String()</code>, <code>.toString()</code>, <code>Number()</code>, <code>parseInt()</code>, <code>Boolean()</code>, <code>!!값</code></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">04</span>비교 · 논리 연산자</h3>
+      <div class="file">02_operator/01 · 02 · 03 · 04</div>
+      <ul>
+        <li><code>==</code> 타입 변환 후 비교, <code>===</code> 타입까지 비교 (<b>실무는 ===</b>)</li>
+        <li>객체 비교는 <b>참조(주소)</b> 비교: 내용이 같아도 다른 객체면 false</li>
+        <li><span class="term">단축 평가</span>: <code>&amp;&amp;</code>, <code>||</code>는 boolean이 아니라 <b>피연산자 중 하나</b>를 반환</li>
+        <li><span class="term">옵셔널 체이닝</span> <code>obj?.value</code>: null/undefined면 오류 대신 undefined</li>
+        <li><span class="term">null 병합</span> <code>a ?? '기본값'</code>: 좌항이 null/undefined일 때만 우항</li>
+      </ul>
+      <pre>'apple' || 'banana'  // 'apple'
+false   || 'banana'  // 'banana'
+'apple' &amp;&amp; 'banana'  // 'banana'
+false   &amp;&amp; 'banana'  // false</pre>
+    </article>
+    <article class="card">
+      <h3><span class="no">05</span>삼항 연산자 · switch</h3>
+      <div class="file">05_conditional_operator.js · 06_switch.js</div>
+      <ul>
+        <li><code>조건 ? A : B</code> — 표현식이라 <b>값</b>이 됨 (if문은 값이 될 수 없음)</li>
+        <li>템플릿 리터럴, 객체 프로퍼티 값 자리에 바로 넣을 수 있음</li>
+        <li><code>switch</code>는 <code>===</code>로 비교, <code>break</code> / <code>default</code></li>
+        <li>reducer 패턴: <code>switch(action.type)</code>으로 상태 계산 (React에서 자주 봄)</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">06</span>객체</h3>
+      <div class="file">03_object/01 ~ 05</div>
+      <ul>
+        <li>객체 = <span class="term">프로퍼티</span>(key-value 쌍)의 집합. 값이 함수면 <span class="term">메서드</span></li>
+        <li><span class="term">객체 리터럴</span> <code>{}</code>로 클래스 없이 생성 (<span class="term">프로토타입 기반</span>)</li>
+        <li>키에 <code>-</code>·공백이 있으면 따옴표 필요, 중복 키는 나중 값으로 덮어씀</li>
+        <li>접근: <code>obj.key</code>, <code>obj[변수]</code>(동적 생성·접근)</li>
+        <li><span class="term">프로퍼티 단축</span> <code>{ id, price }</code>, <span class="term">메서드 축약</span> <code>eat(food) {…}</code></li>
+        <li><code>'key' in obj</code>: 프로퍼티 존재 확인 (값이 undefined인 경우와 구분)</li>
+        <li><code>for…in</code> 키 순회, <code>for…of</code> 값 순회(배열)</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">07</span>함수 기초</h3>
+      <div class="file">04_function/01 · 02 · 03</div>
+      <ul>
+        <li><span class="term">함수 선언문</span> <code>function f(){}</code> vs <span class="term">함수 표현식</span> <code>var f = function(){}</code></li>
+        <li>오버로딩 없음: 같은 이름은 덮어씀</li>
+        <li><span class="term">함수 호이스팅</span>: 선언문은 위로 끌어올려져 선언 전에 호출 가능, 표현식은 불가</li>
+        <li><span class="term">매개변수</span>(정의할 때 이름) vs <span class="term">인자</span>(호출할 때 값). 개수가 달라도 동작</li>
+        <li>부족한 인자는 undefined, <span class="term">기본값</span> <code>(name = "아무개")</code></li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">08</span>화살표 함수</h3>
+      <div class="file">04_arrow-function.js · 03_object/04_method_short.js</div>
+      <ul>
+        <li><code>() =&gt; {}</code> — 자바 람다와 비슷, 함수형 인터페이스 불필요</li>
+        <li>한 줄이면 <code>{}</code>와 <code>return</code> 생략, 매개변수 하나면 <code>()</code> 생략</li>
+        <li>객체 반환은 괄호로 감쌈: <code>(id, name) =&gt; ({ id, name })</code></li>
+        <li>화살표 함수는 자신만의 <code>this</code>가 없음 → 메서드로 쓰지 않음</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">09</span>중첩 함수 · 클로저</h3>
+      <div class="file">05_rested_function.js</div>
+      <ul>
+        <li><span class="term">중첩 함수</span>: 함수 안의 함수. 바깥에서는 안쪽 함수·변수에 접근 불가</li>
+        <li><span class="term">클로저</span>: 내부 함수가 외부 스코프 변수를 기억해, 외부 함수가 끝난 뒤에도 접근</li>
+        <li>외부 함수를 여러 번 호출하면 각각 독립된 상태</li>
+      </ul>
+      <pre>function createCounter(start){
+  let count = start;
+  return () =&gt; ++count;
+}
+const c1 = createCounter(10);
+c1(); c1();   // 11, 12</pre>
+    </article>
+    <article class="card">
+      <h3><span class="no">10</span>콜백 · 고차 함수 · 일급 객체</h3>
+      <div class="file">06_collback.js · 07_first_class_object.js</div>
+      <ul>
+        <li><span class="term">콜백 함수</span>: 다른 함수의 인자로 전달되는 함수</li>
+        <li><span class="term">고차 함수</span>: 함수를 인자로 받거나 함수를 반환하는 함수</li>
+        <li><span class="term">일급 객체</span> 조건: ① 리터럴로 생성 ② 변수·배열·객체에 저장 ③ 인자로 전달 ④ 반환값으로 사용</li>
+        <li>React 컴포넌트와 <code>onDelete={콜백}</code>이 이 개념 위에 있음</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">11</span>스코프</h3>
+      <div class="file">05_scope/01_global_and-local-scope.js</div>
+      <ul>
+        <li><span class="term">스코프</span>: 변수가 유효한 범위. <span class="term">전역</span>(어디서나) vs <span class="term">지역</span>(함수 안)</li>
+        <li><span class="term">스코프 체인</span>: 가장 가까운 스코프부터 바깥으로 찾아감</li>
+        <li><span class="term">암묵적 전역</span>: 선언 없이 할당하면 전역 변수가 생김 (위험)</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3><span class="no">12</span>var · let · const</h3>
+      <div class="file">02_var_problem.js · 03_let_and_const.js</div>
+      <div class="tbl"><table class="cmp">
+        <tr><th></th><th>var</th><th>let</th><th>const</th></tr>
+        <tr><td>중복 선언</td><td>허용</td><td>오류</td><td>오류</td></tr>
+        <tr><td>스코프</td><td>함수</td><td>블록</td><td>블록</td></tr>
+        <tr><td>선언 전 사용</td><td>undefined</td><td>오류</td><td>오류</td></tr>
+        <tr><td>재할당</td><td>가능</td><td>가능</td><td>불가</td></tr>
+      </table></div>
+      <ul>
+        <li>원칙: 기본은 <code>const</code>, 바꿔야 할 때만 <code>let</code>, <code>var</code>는 안 씀</li>
+        <li><code>const</code> 객체도 <b>내용은 변경 가능</b> (참조값만 고정)</li>
+      </ul>
+    </article>
+    <article class="card wide">
+      <h3><span class="no">13</span>배열과 배열 고차 함수</h3>
+      <div class="file">06_array/01_array.js · 02_array_higher_order_function.js</div>
+      <div class="grid" style="margin-top:6px">
+        <ul style="margin:0">
+          <li>크기 자유, 아무 타입이나 섞어 담기 가능. <code>typeof []</code>는 <code>'object'</code></li>
+          <li>범위 밖 인덱스는 오류 없이 <code>undefined</code>, <code>.length</code></li>
+          <li>자바 Stream처럼 고차 함수로 다룸</li>
+        </ul>
+        <div class="tbl"><table class="cmp">
+          <tr><th>메서드</th><th>하는 일</th></tr>
+          <tr><td><code>forEach</code></td><td>각 요소 순회 (item, index, array)</td></tr>
+          <tr><td><code>map</code></td><td>변환한 새 배열 반환</td></tr>
+          <tr><td><code>filter</code></td><td>조건 맞는 요소만 새 배열</td></tr>
+          <tr><td><code>reduce</code></td><td>누적값(acc)으로 하나의 값 만들기, 2번째 인자 = 초기값</td></tr>
+          <tr><td><code>sort</code></td><td>비교 콜백 <code>(a,b)=&gt;a-b</code> 오름차순 (원본 변경)</td></tr>
+          <tr><td><code>find</code> / <code>findIndex</code></td><td>조건 맞는 첫 요소 / 그 인덱스</td></tr>
+        </table></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= TRAPS ================= -->
+<section class="subject" id="traps">
+  <div class="subject-head">
+    <h2>헷갈리기 쉬운 점</h2>
+    <p>수업 코드와 주석에서 실제 동작과 다르거나 오류가 나는 부분을 모았습니다.</p>
+  </div>
+  <div class="grid">
+    <article class="card trap">
+      <h3>switch 예제의 ReferenceError</h3>
+      <div class="where">02_operator/06_switch.js 마지막 줄</div>
+      <p><code>{type: increase}</code>는 <code>increase</code>라는 <b>변수</b>를 찾다가 오류가 납니다. 문자열 <code>'increase'</code>로 써야 40이 출력됩니다. 위쪽 <code>case 'succes'</code>도 오타입니다.</p>
+    </article>
+    <article class="card trap">
+      <h3>화살표 함수 메서드의 this</h3>
+      <div class="where">03_object/04_method_short.js · dog3</div>
+      <p>화살표 함수는 바깥 <code>this</code>를 쓰므로 <code>this.name</code>이 <code>undefined</code>가 되어 "undefined은(는) 왕족발를…"이 출력됩니다. 메서드는 <code>eat(food){}</code> 축약형으로 씁니다.</p>
+    </article>
+    <article class="card trap">
+      <h3>typeof []는 'array'가 아님</h3>
+      <div class="where">01_data_type.js</div>
+      <p><code>typeof []</code>는 <code>'object'</code>입니다. 배열인지 확인하려면 <code>Array.isArray(값)</code>을 씁니다.</p>
+    </article>
+    <article class="card trap">
+      <h3>10 / -0 은 -Infinity</h3>
+      <div class="where">01_data_type.js</div>
+      <p>주석의 "음의 무한대"는 맞지만 변수에는 <code>Infinity</code>를 넣었습니다. 음의 무한대 값은 <code>-Infinity</code>입니다.</p>
+    </article>
+    <article class="card trap">
+      <h3>배열에 for…in</h3>
+      <div class="where">03_object/05_in-operator.js</div>
+      <p><code>for (var v in [10,20,30])</code>은 값이 아니라 인덱스 문자열 <code>"0" "1" "2"</code>를 꺼냅니다. 값은 <code>for…of</code>로 꺼냅니다.</p>
+    </article>
+    <article class="card trap">
+      <h3>sort는 원본을 바꾼다</h3>
+      <div class="where">06_array/02_array_higher_order_function.js</div>
+      <p><code>sort</code>는 새 배열을 만들지 않고 원본 배열을 정렬합니다. 원본을 지키려면 <code>[...arr].sort()</code> 또는 <code>arr.toSorted()</code>를 씁니다.</p>
+    </article>
+    <article class="card trap">
+      <h3>&amp;&amp; 단축 평가 결과</h3>
+      <div class="where">02_operator/02_shot_circuit-evaluation.js</div>
+      <p><code>null &amp;&amp; null.value</code>는 앞이 falsy라 뒤를 실행하지 않고 <code>null</code>을 돌려줍니다. 요즘은 같은 목적에 <code>obj?.value</code>를 씁니다.</p>
+    </article>
+    <article class="card trap">
+      <h3>button 기본 type</h3>
+      <div class="where">01_html/8_폼관련태그.html</div>
+      <p>form 안의 <code>&lt;button&gt;</code>은 type을 생략하면 submit입니다. 클릭만 처리할 버튼은 <code>type="button"</code>을 꼭 적습니다.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ================= GLOSSARY ================= -->
+<section class="subject" id="glossary">
+  <div class="subject-head">
+    <h2>용어 사전</h2>
+    <p>수업에서 나온 용어를 한 줄 뜻으로 정리했습니다.</p>
+  </div>
+  <div class="gl-tools">
+    <label for="glossSearch" class="eyebrow" style="flex-basis:100%">용어 검색</label>
+    <input id="glossSearch" type="search" placeholder="예: 클로저, flex, 명시도" autocomplete="off">
+    <div class="filters" role="group" aria-label="분야 필터">
+      <button type="button" data-f="all" aria-pressed="true">전체</button>
+      <button type="button" data-f="HTML" aria-pressed="false">HTML</button>
+      <button type="button" data-f="CSS" aria-pressed="false">CSS</button>
+      <button type="button" data-f="JS" aria-pressed="false">JS</button>
+    </div>
+    <span id="glossCount"></span>
+  </div>
+  <div class="tbl">
+    <table id="glossTable">
+      <thead><tr><th>용어</th><th>분야</th><th>뜻</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+</div>
+
+<script>
+const G = [
+ ["태그 / 요소","HTML","<태그>내용</태그>로 이루어진 HTML의 구성 단위"],
+ ["속성(attribute)","HTML","태그에 추가 정보를 주는 이름=값 쌍 (href, src, type …)"],
+ ["블록 요소","HTML","새 줄에서 시작하고 가로 전체를 차지하는 요소 (div, p, h1)"],
+ ["인라인 요소","HTML","줄을 바꾸지 않고 내용만큼만 차지, width/height 무시 (span, a, strong)"],
+ ["Emmet","HTML","ul>li*4 같은 축약어를 태그로 펼쳐주는 에디터 기능"],
+ ["alt","HTML","이미지 대체 텍스트. 화면 낭독기와 이미지 로드 실패에 대비"],
+ ["이미지 맵","HTML","usemap·map·area로 이미지 일부 영역마다 링크 지정"],
+ ["앵커(anchor)","HTML","a 태그. href=\"#id\"로 같은 페이지 내 위치로 이동"],
+ ["iframe","HTML","다른 HTML 페이지를 현재 페이지 안에 삽입하는 태그"],
+ ["colspan / rowspan","HTML","표 셀의 열 / 행 병합"],
+ ["GET / POST","HTML","폼 전송 방식. GET은 URL에 데이터 노출, POST는 본문에 담아 숨김"],
+ ["name 속성","HTML","폼 데이터를 서버로 보낼 때의 키 이름. 라디오 그룹 묶기에도 사용"],
+ ["label for","HTML","입력칸의 id와 연결해 글자를 눌러도 입력칸이 선택되게 함"],
+ ["fieldset / legend","HTML","폼 입력 항목 그룹과 그 제목"],
+ ["시맨틱 태그","HTML","header, nav, main, article처럼 의미를 가진 구조 태그"],
+ ["뷰포트(viewport)","CSS","브라우저에서 실제로 보이는 화면 영역"],
+ ["인라인 / 내부 / 외부 스타일","CSS","style 속성 / <style> 태그 / <link>로 연결한 .css 파일"],
+ ["캐스케이딩","CSS","여러 규칙이 겹칠 때 우선순위로 하나를 고르는 CSS의 동작 방식"],
+ ["선택자(selector)","CSS","스타일을 적용할 요소를 고르는 패턴"],
+ ["가상 클래스","CSS",":hover, :nth-child처럼 상태나 위치로 요소를 고르는 선택자"],
+ ["명시도(specificity)","CSS","선택자가 얼마나 구체적인지 점수. 높을수록 우선 적용"],
+ ["!important","CSS","모든 우선순위를 무시하고 적용. 남용 금지"],
+ ["px / % / em / rem","CSS","고정 / 부모 크기 비율 / 부모 글자 크기 배수 / 루트 글자 크기 배수"],
+ ["vw / vh","CSS","뷰포트 너비 / 높이의 1%"],
+ ["rgba / hsl","CSS","투명도를 포함한 RGB / 색조·채도·명도로 색 표기"],
+ ["박스 모델","CSS","content → padding → border → margin으로 이루어진 요소의 상자 구조"],
+ ["box-sizing","CSS","width에 padding·border를 포함할지(border-box) 말지(content-box)"],
+ ["overflow","CSS","내용이 상자보다 클 때 처리 방법 (visible, hidden, auto)"],
+ ["position","CSS","static, relative, absolute, fixed, sticky 배치 방식"],
+ ["z-index","CSS","겹친 요소의 앞뒤 순서. 클수록 위"],
+ ["float / clear","CSS","요소를 좌우로 띄워 배치 / 그 영향을 끊음"],
+ ["Flexbox","CSS","한 방향(주 축)으로 아이템을 배치하는 1차원 레이아웃"],
+ ["주 축 / 교차 축","CSS","flex-direction 방향 / 그에 수직인 방향"],
+ ["justify-content / align-items","CSS","주 축 정렬 / 교차 축 정렬"],
+ ["gap","CSS","flex·grid 아이템 사이 간격"],
+ ["Grid","CSS","행과 열로 이루어진 2차원 격자 레이아웃"],
+ ["fr","CSS","grid에서 남은 공간을 나누는 비율 단위"],
+ ["grid-template-areas","CSS","영역에 이름을 붙여 격자 배치를 그림처럼 표현"],
+ ["transform","CSS","요소를 이동·확대·회전·기울이기"],
+ ["transition","CSS","속성 변화를 시간에 걸쳐 부드럽게 보여줌"],
+ ["@keyframes / animation","CSS","애니메이션 중간 상태 정의 / 요소에 적용"],
+ ["미디어 쿼리","CSS","@media로 화면 크기 등 조건에 따라 다른 스타일 적용"],
+ ["모바일 우선","CSS","모바일 스타일을 기본으로 쓰고 큰 화면용을 덧씌우는 설계"],
+ ["Bootstrap / Tailwind","CSS","완성 컴포넌트형 / 유틸리티 클래스 조립형 CSS 프레임워크"],
+ ["원시 타입","JS","number, string, boolean, undefined, null, symbol, bigint"],
+ ["객체 타입","JS","원시 타입이 아닌 모든 값 (객체, 배열, 함수)"],
+ ["NaN","JS","Not a Number. 숫자로 계산할 수 없는 연산의 결과"],
+ ["템플릿 리터럴","JS","백틱(`)으로 감싼 문자열. ${}로 표현식 삽입, 여러 줄 가능"],
+ ["typeof","JS","값의 타입을 문자열로 반환하는 연산자"],
+ ["undefined / null","JS","값이 할당된 적 없음 / 의도적으로 비워둠"],
+ ["동적 타입","JS","변수 타입을 실행 시점에 결정·검사"],
+ ["약타입","JS","타입이 달라도 오류 대신 자동 변환해서 계산"],
+ ["암묵적 타입 변환","JS","엔진이 연산 중 자동으로 타입을 바꾸는 것 (10+'20' → '1020')"],
+ ["명시적 타입 변환","JS","String(), Number(), Boolean()처럼 직접 타입을 바꾸는 것"],
+ ["Truthy / Falsy","JS","조건식에서 참 / 거짓으로 취급되는 값. Falsy는 6개뿐"],
+ ["== / ===","JS","타입 변환 후 비교 / 타입까지 엄격 비교"],
+ ["단축 평가","JS","&&, ||가 결과가 정해지면 뒤를 평가하지 않고 피연산자를 반환"],
+ ["옵셔널 체이닝 ?.","JS","앞이 null/undefined면 오류 대신 undefined 반환"],
+ ["null 병합 ??","JS","좌항이 null/undefined일 때만 우항 반환"],
+ ["삼항 연산자","JS","조건 ? 참값 : 거짓값. 값으로 쓰이는 표현식"],
+ ["표현식 vs 문","JS","값이 되는 코드 / 동작만 하는 코드(if, for)"],
+ ["객체 리터럴","JS","{ key: value } 형태로 객체를 바로 만드는 문법"],
+ ["프로퍼티","JS","객체의 key-value 쌍. 자바의 필드에 해당"],
+ ["메서드","JS","값이 함수인 프로퍼티"],
+ ["this","JS","메서드를 호출한 객체. 화살표 함수는 자신의 this가 없음"],
+ ["프로토타입 기반","JS","클래스 없이도 객체를 만들고 상속하는 JS의 객체 모델"],
+ ["프로퍼티 단축 구문","JS","키와 변수명이 같으면 { id, price }처럼 생략"],
+ ["in 연산자","JS","'key' in obj로 프로퍼티 존재 여부 확인"],
+ ["for…in / for…of","JS","객체의 키 순회 / 배열 등의 값 순회"],
+ ["함수 선언문 / 표현식","JS","function f(){} / 변수에 함수를 담는 방식"],
+ ["호이스팅","JS","선언이 코드 맨 위로 끌어올려진 것처럼 동작하는 현상"],
+ ["매개변수 / 인자","JS","함수 정의 때의 이름 / 호출 때 넘기는 실제 값"],
+ ["기본값 매개변수","JS","인자가 없을 때 쓸 값 (name = \"아무개\")"],
+ ["Rest 파라미터","JS","...args로 남은 인자를 배열로 받는 문법"],
+ ["화살표 함수","JS","() => {} 형태의 짧은 함수. 자바 람다와 비슷"],
+ ["중첩 함수","JS","함수 안에서 정의한 함수"],
+ ["클로저","JS","내부 함수가 외부 함수의 변수를 기억해 외부 함수 종료 후에도 접근"],
+ ["콜백 함수","JS","다른 함수에 인자로 전달되어 나중에 호출되는 함수"],
+ ["고차 함수","JS","함수를 인자로 받거나 반환하는 함수 (map, filter …)"],
+ ["일급 객체","JS","값처럼 생성·저장·전달·반환할 수 있는 객체. JS 함수가 해당"],
+ ["스코프","JS","변수가 참조 가능한 범위"],
+ ["전역 / 지역 스코프","JS","코드 최상위 / 함수(또는 블록) 내부"],
+ ["스코프 체인","JS","가까운 스코프부터 바깥으로 변수를 찾아가는 연결"],
+ ["암묵적 전역","JS","선언 없이 할당한 변수가 전역에 생기는 현상"],
+ ["블록 / 함수 레벨 스코프","JS","let·const는 {} 블록 단위, var는 함수 단위로 범위가 정해짐"],
+ ["TDZ","JS","let·const가 선언 전에 접근하면 오류가 나는 구간 (일시적 사각지대)"],
+ ["const","JS","재할당 불가 변수. 객체 내용은 변경 가능"],
+ ["reduce 누적값(acc)","JS","콜백이 반환한 값이 다음 호출의 acc로 전달됨"],
+ ["querySelector","JS","CSS 선택자로 문서의 요소 하나를 찾는 DOM 메서드"],
+ ["addEventListener","JS","요소에 클릭 등 이벤트가 발생할 때 실행할 함수를 등록"]
+];
+const tbody=document.querySelector('#glossTable tbody');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+tbody.innerHTML=G.map(([t,c,d])=>`<tr data-c="${c}"><td>${esc(t)}</td><td><span class="tag ${c}">${c}</span></td><td>${esc(d)}</td></tr>`).join('');
+const rows=[...tbody.rows], input=document.getElementById('glossSearch'), count=document.getElementById('glossCount');
+let filter='all';
+function apply(){
+  const q=input.value.trim().toLowerCase(); let n=0;
+  rows.forEach(r=>{const ok=(filter==='all'||r.dataset.c===filter)&&(!q||r.textContent.toLowerCase().includes(q));r.hidden=!ok;if(ok)n++;});
+  count.textContent=`${n} / ${rows.length}개`;
+}
+input.addEventListener('input',apply);
+document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{
+  filter=b.dataset.f;document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));apply();
+}));
+apply();
+</script>
+</body>
+</html>

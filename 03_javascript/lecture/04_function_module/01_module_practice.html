@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>모듈 실행해보기</h1>
+    <div id="output"></div>
+<!--  type="module" 이걸 붙여야한다. 왜?? javaScript에서 import 사용하기 위해.
+        
+        module이란? es 모듈로 실행하라고 브라우저에 알려주는 표시. 이게 없으면 import/export 못하니까 가져오지도 못함. 즉, 값이 없음.
+        module 사용하면, 모듈 자체가 스코프가 된다. 모듈 안에서만 사용 가능.
+
+        //default export : 기본 내보내기
+-->
+  <!--  -->
+    <script type="module"> 
+        import {PI, add} from './math.js';
+        import greet from "./greet.js";  //이름이 바뀌어도, 기본값이기에 주소만 같으면 상관 없음. 다만, 기본값이기에 한 파일에 하나밖에 없음.
+
+        //화면에 출력할 요소를 선택.
+        const output = document.getElementById("output");
+
+        //결과를 담을 배열.
+        const result = [
+            `PI = ${PI}`,
+           ` add(3,4) = ${add(3,4)}`,
+           `greet('홍길동') = ${greet("홍길동")}`
+
+        ];
+
+        result.forEach((line) => {
+            const p = document.createElement("p"); //p태그를 추가하라는 뜻.
+            p.textContent = line;
+            output.appendChild(p);
+            console.log(`요소추가: ${line}`);
+            
+        });
+
+        //모듈을 붙이지 않으면 글로벌 스코프에서 사용하게 됨. window에서. window란? 자바스크립트 상, 창을 의미. 즉, window이기에 module에서 벗어나고, window 안해도 import로 가져온게 아니라서 안뜸.
+        var moduleVar = "안녕ㅇㅇㅇㅇㅇㅇㅇㅇ";
+        console.log(window.moduleVar);
+        
+
+        // console.log(`internalNote: ${internalNote}`); //export안해도 가져올 수 있긴 함. 근데 화면에 나오지는 않음.
+        
+    </script>
+
+</body>
+</html>
