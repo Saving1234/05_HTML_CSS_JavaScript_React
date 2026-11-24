@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>02_이벤트 핸들러 제거</title>
+    <style>
+        #log { background: #f4f4f4; padding: 10px; min-height: 80px; font-family: monospace; }
+    </style>
+</head>
+
+<body>
+    <h1>02. 이벤트 핸들러 제거</h1>
+
+    <h3>1. 제거되는 경우</h3>
+    <button id="btn1">눌러도 아무 일이 없어야 한다</button>
+
+    <h3>2. 제거되지 않는 경우</h3>
+    <button id="btn2">눌러보면 여전히 동작한다</button>
+
+    <h3>3. once 옵션</h3>
+    <button id="btn3">처음 한 번만 동작한다</button>
+
+    <h3>실행 결과</h3>
+    <div id="log"></div>
+
+    <script>
+        const $log = document.getElementById('log');
+
+        function log(message) {
+            $log.insertAdjacentHTML('beforeend', `<div>${message}</div>`);
+            console.log(message);
+        }
+
+        /*
+         * [코드 흐름]
+         *  btn1 : 함수를 변수에 담아 등록 → 같은 변수로 제거 → 클릭해도 아무 일 없음
+         *  btn2 : 익명 함수로 등록 → 똑같이 생긴 익명 함수로 제거 시도 → 제거 안 됨
+         *  btn3 : once 옵션으로 등록 → 첫 클릭 후 브라우저가 알아서 제거
+         *
+         * [동작 원리]
+         *  - removeEventListener 는 "등록할 때 넘긴 바로 그 함수"를 찾아서 지운다.
+         *  - 함수는 객체라서 === 비교가 '주소(참조)' 비교다.
+         *    () => log("동작한다") 를 두 번 쓰면 모양은 같아도 서로 다른 객체 두 개가 만들어진다.
+         *    → 지울 대상을 못 찾음. (객체 a, b 가 내용이 같아도 a === b 가 false 인 것과 같은 원리)
+         *  - 그래서 나중에 지울 핸들러는 반드시 변수(이름)에 담아 둔다.
+         */
+
+        //1. 요소 찾기
+        const $btn1 = document.getElementById("btn1");
+        // 2. 함수만들기 - 변수에 담아 두어야 나중에 '같은 함수'를 가리킬 수 있다.
+        const handleClic = () => log("이 멤시지는 나오면 안됩니다.");
+        //3. 이벤트 핸들러에 등록하기.
+        $btn1.addEventListener("click", handleClic);
+        //4. 같은 이벤트 이름 + 같은 함수(handleClic)를 넘겨서 제거.
+        $btn1.removeEventListener("click", handleClic);
+
+        //핸들러 함수를 익명함수형태로 작성했을 경우, 모양은 같지만 다른 함수다.
+        const $btn2 = document.getElementById("btn2");
+
+        $btn2.addEventListener("click", () => log("동작한다"));  // 함수 A 등록
+     // 지우는 이유? 더 이상 필요 없는 동작을 막기 위해. 예: 휴대폰 인증 후, 인증 이벤트는 필요가 없으니 지운다.
+        $btn2.removeEventListener("click", () => log("동작한다")); // 새로 만든 함수 B 를 지우려 함 → A 는 그대로 남음
+
+
+        //once 옵션 - 세 번째 인자로 { once: true } 를 주면 한 번 실행된 뒤 자동으로 제거된다.
+        //참고: addEventListener 는 반환값이 없어서 $btn3 에는 undefined 가 담긴다. (요소가 아님)
+        const $btn3 = document.getElementById("btn3").addEventListener(
+            "click",
+            ()=> {
+                log("한번만 동작하기")
+            },
+            {once: true}, //첫 시작 한번에만 동작하겠다.
+        );
+
+    </script>
+
+</body>
+
+</html>

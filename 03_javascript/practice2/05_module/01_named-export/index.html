@@ -5,7 +5,36 @@
     <title>모듈 실습</title>
 </head>
 <body>
+    <div id="output">
     <p>Live Server 로 열고 개발자 도구(F12)의 콘솔에서 결과를 확인한다.</p>
-    <script type="module" src="./main.js"></script>
+    </div>
+    <script type="module" src="./main.js">
+
+        import{add, multiply} from "./calc.js";
+        import TAX_RATE from "./calc.js";
+
+        //화면에 출력할 요소를 선택.
+        // const output = document.getElementById("output");
+            const output = document.getElementById("output");
+            
+        //결과를 담을 배열.
+        // const result = [
+        //     `PI = ${PI}`,
+        //    ` add(3,4) = ${add(3,4)}`,
+        //    `greet('홍길동') = ${greet("홍길동")}`
+
+        // ];
+
+        // result.forEach((line) => {
+        //     const p = document.createElement("p"); //p태그를 추가하라는 뜻.
+        //     p.textContent = line;
+        //     output.appendChild(p);
+        //     console.log(`요소추가: ${line}`);
+            
+        // });
+
+
+
+    </script>
 </body>
 </html>

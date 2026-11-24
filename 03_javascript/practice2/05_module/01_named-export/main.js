@@ -12,8 +12,14 @@
 // TODO : import
 
 
-// console.log(add(2, 3));                                   // 기대 : 5
-// console.log(multiply(4, 5));                              // 기대 : 20
-// console.log(add(10000, multiply(10000, TAX_RATE)));       // 기대 : 11000   (부가세 포함 금액)
+console.log(add(2, 3));                                   // 기대 : 5
+console.log(multiply(4, 5));                              // 기대 : 20
+console.log(add(10000, multiply(10000, TAX_RATE)));       // 기대 : 11000   (부가세 포함 금액)
 
-// [3] 오류 메시지 :
+// [3] 오류 메시지 : The requested module './calc.js' does not provide an export named 'secret' 요청받은 것에 시크릿이 없다고.
+
+import {add, multiply, TAX_RATE} from "./calc.js";
+
+
+
+

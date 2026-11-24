@@ -1,0 +1,68 @@
+<!-- 이벤트가 발생했을 때, 어떻게 조정할건지. -->
+
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>01_이벤트 핸들러 등록</title>
+    <style>
+        #log { background: #f4f4f4; padding: 10px; min-height: 80px; font-family: monospace; }
+    </style>
+</head>
+
+<body>
+    <h1>01. 이벤트 핸들러 등록</h1>
+
+    <button id="btn">눌러 보세요</button>
+
+    <h3>실행 결과</h3>
+    <div id="log"></div>
+
+    <script>
+        /*
+         * [코드 흐름]
+         *  1. 페이지가 열리면 script가 위에서 아래로 한 번 실행된다.
+         *  2. 버튼 요소를 찾아 변수에 담는다.
+         *  3. addEventListener 로 "이 이벤트가 생기면 이 함수를 실행해 줘" 하고 브라우저에 맡겨 둔다.
+         *  4. script 실행은 여기서 끝. 이후 사용자가 클릭/마우스오버를 하면
+         *     브라우저가 맡겨둔 함수(핸들러)를 대신 호출한다.
+         *
+         * [동작 원리]
+         *  - 요소.addEventListener(이벤트이름, 함수)
+         *    → 함수를 '지금 실행'하는 게 아니라 '등록'만 한다. (콜백 함수)
+         *  - 같은 요소·같은 이벤트에 여러 개 등록할 수 있고, 등록한 순서대로 실행된다.
+         */
+
+        const $log = document.getElementById('log');
+
+        //해당 요소(log)의 끝에 <div>message</div> 를 추가한다. 화면에 로그 찍는 용도.
+        function log(message) {
+            $log.insertAdjacentHTML('beforeend', `<div>${message}</div>`);
+            console.log(message);
+        }
+
+        //1. 버튼 찾아오기. 요소 찾아오기.
+        const $btn = document.getElementById("btn");
+
+        log($btn); // 요소 객체를 문자열로 찍으면 [object HTMLButtonElement] 로 나온다.
+
+        //2. 이벤트 등록 - 화살표 함수를 바로 넣는 방식
+        //   클릭 한 번에 '첫번째' → '두번째' 순서로 둘 다 실행된다.
+        $btn.addEventListener('click', () => log('첫번째 핸들러'));
+        $btn.addEventListener('click', () => log('두번째 핸들러'));
+
+        //3. 이벤트 등록 - 함수를 미리 만들어 두고 '이름'만 넘기는 방식
+        //   주의: handleMouseOver() 처럼 괄호를 붙이면 지금 바로 실행돼 버린다. 이름만 넘긴다.
+        function handleMouseOver(){
+            log("마우스가 올라왔습니다");
+        }
+        $btn.addEventListener("mouseover", handleMouseOver);
+
+
+    </script>
+
+</body>
+
+</html>

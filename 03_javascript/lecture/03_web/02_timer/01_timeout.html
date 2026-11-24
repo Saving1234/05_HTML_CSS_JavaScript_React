@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>01_setTimeout</title>
+    <style>
+        #log { background: #f4f4f4; padding: 10px; min-height: 120px; font-family: monospace; }
+    </style>
+</head>
+
+<body>
+    <h1>01. setTimeout</h1>
+
+    <button id="startBtn">실행하기</button>
+
+    <h3>실행 결과</h3>
+    <div id="log"></div>
+
+    <script>
+        const $log = document.getElementById('log');
+
+        function log(message) {
+            const time = new Date().toLocaleTimeString('ko-KR');
+            $log.insertAdjacentHTML('beforeend', `<div>[${time}] ${message}</div>`);
+            console.log(message);
+        }
+
+        //자바 스크립트 -> 싱글 스레드. --> 한번에 하나의 일만 처리. 
+        // --> 우리가 사용할 것들은 대부분 동기. 외부 api 요청/ 이벤트 핸들러/ setTimeout은 비동기로 동작(맡겨두고 다음 일.)
+        //비동기이기에, 1초, 3초, 0초 다 일단 넘어가고 log부터 실행. -> 그 후, 0초 -> 1초 -> 3초 순으로 실행.
+        //비동기이기에, 응답이 언제 올지 모름. 그래서 응답이 오면 어떤 작업을 처리하겠다고 약속을 해놓을 수 있다.(promise)
+        //promise 객체 안에는 성공/실패에 대한 것들이 나옴..?
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+
+            setTimeout(() => log('1초가 지났다'), 1000); //ms 단위이기에.
+            setTimeout(() => log('3초가 지났다'), 1000);
+            setTimeout(() => log('0으로 등록한 것'), 0);
+            
+            log("...여기까지 실행");
+        })
+
+    </script>
+
+</body>
+
+</html>

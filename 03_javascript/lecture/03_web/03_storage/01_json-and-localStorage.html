@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>01_JSON과 localStorage</title>
+    <style>
+      #log {
+        background: #f4f4f4;
+        padding: 10px;
+        min-height: 120px;
+        font-family: monospace;
+      }
+      li {
+        margin: 4px 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>01. JSON과 localStorage</h1>
+
+    <h3>1. JSON 변환</h3>
+    <button id="jsonBtn">변환해 보기</button>
+
+    <h3>2. 할 일 목록 저장</h3>
+    <input type="text" id="todoInput" placeholder="할 일을 입력하세요" />
+    <button id="addBtn">추가</button>
+    <button id="resetBtn">전부 지우기</button>
+    <ul id="todoList"></ul>
+
+    <h3>실행 결과</h3>
+    <div id="log"></div>
+
+    <script>
+      const $log = document.getElementById("log");
+
+      function log(message) {
+        $log.insertAdjacentHTML("beforeend", `<div>${message}</div>`);
+        console.log(message);
+      }
+
+      /*
+       * [동작 원리] localStorage
+       *  - 브라우저 안에 있는 작은 저장소. 새로고침하거나 브라우저를 껐다 켜도 남아 있다.
+       *  - 경로를 지정하지 않아도 되는 이유 : 브라우저가 '사이트(origin = 주소의 프로토콜+도메인+포트)'별로
+       *    저장 공간을 알아서 나눠 둔다. 같은 사이트에서 같은 key 로 꺼내면 예전 값이 나온다.
+       *    (F12 → Application → Local Storage 에서 직접 볼 수 있다)
+       *  - 사용법 : setItem(key, 값) 저장 / getItem(key) 꺼내기(없으면 null) / removeItem(key) 삭제
+       *  - ★ 문자열만 저장된다. 객체·배열을 넣으면 강제로 문자열 "[object Object]" 가 되어 내용이 사라진다.
+       *
+       * [동작 원리] JSON
+       *  - JSON.stringify(객체) : 객체 → 문자열  (저장하기 전에)
+       *  - JSON.parse(문자열)   : 문자열 → 객체  (꺼낸 다음에)
+       *  - 그래서 localStorage 에는 "stringify 해서 넣고, parse 해서 꺼낸다" 가 짝이다.
+       */
+
+      document.getElementById("jsonBtn").addEventListener("click", () => {
+        const user = { name: "홍길동", age: 20 };
+
+        //객체 -> 문자열로 변환할떄?
+        const text = JSON.stringify(user);
+        log(`stringify : ${text} (${typeof text})`);
+
+        const parsed = JSON.parse(text);
+        // 템플릿 문자열 ${} 에 객체를 통째로 넣으면 [object Object] 로 찍힌다 → 속성을 꺼내서 찍는다
+        log(`parse : 이름 ${parsed.name}, 나이 ${parsed.age} (${typeof parsed})`);
+
+        //변환 안하고 객체 그대로 저장.  -> 내용이 사라짐. ("[object Object]" 라는 글자만 저장됨)
+        localStorage.setItem("wrongUser", user);
+
+        log(`그대로 저장 : ${localStorage.getItem("wrongUser")}`);
+        localStorage.removeItem("wrongUser");
+
+        //변환해서 저장.
+
+        localStorage.setItem("goodUser", text);
+        log(`변환 후 저장 : ${localStorage.getItem("goodUser")}`);
+
+        //object로 만들어서 출력.
+        const parsedUser = JSON.parse(localStorage.getItem("goodUser"));
+        log(`파싱 후 출력 : 이름 ${parsedUser.name}, 나이 ${parsedUser.age}`);
+        localStorage.removeItem("goodUser"); // 연습용 데이터 정리
+      });
+
+      /*
+       * [코드 흐름] 할 일 목록
+       *  1. 페이지가 열리면 loadTodos() 로 저장된 목록을 꺼내 todos 에 담고, render() 로 화면에 그린다.
+       *  2. 추가 버튼 → 입력값으로 {id, text} 객체를 만들어 todos 배열에 넣는다
+       *               → 배열 전체를 stringify 해서 localStorage 에 덮어쓴다 → render() 로 다시 그린다.
+       *  3. 전부 지우기 → localStorage 에서 key 삭제 → todos 를 빈 배열로 → render()
+       *
+       * [왜 이렇게 하나]
+       *  - todos 변수 : 지금 화면에 보여줄 '메모리 속' 목록 (새로고침하면 사라짐)
+       *  - localStorage : 새로고침해도 남게 하는 '보관함'
+       *  - 그래서 값이 바뀔 때마다 둘을 똑같이 맞춰 준다. (todos 변경 → 저장 → 그리기)
+       */
+
+      //추가버튼 누르면 localstroage에 저장. 배열형태로.
+
+      //입력할 곳의 요소.
+
+      const $todoInput = document.getElementById("todoInput");
+
+      //localstorage key 값. 개발자 정의.
+      // → 경로가 없어도 되는 이유 : 브라우저가 사이트(origin)별로 저장소를 따로 관리하기 때문. (위 [동작 원리] 참고)
+      const STORAGE_KEY = "todos";
+
+      //todo를 보여줄 공간의 요소
+
+      const $todoList = document.getElementById("todoList");
+
+      function loadTodos() {
+        // 처음엔 저장된 게 없어서 getItem 이 null → ?? 뒤의 "[]" 를 parse → 빈 배열 []
+        // ※ ?? [] (배열) 이 아니라 ?? "[]" (문자열) 이어야 한다.
+        //   parse 는 문자열을 받는데, 배열 [] 은 문자열로 바뀌면 "" 이 되고, JSON.parse("") 는 에러가 난다.
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
+      }
+
+      //todo 그려주는 함수. 받은 배열(list)로 목록을 처음부터 다시 그린다.
+      function render(list) {
+        //기존 li 를 전부 지운다. (안 지우면 그릴 때마다 중복으로 쌓인다)
+        $todoList.innerHTML = "";
+        // forEach (E 대문자). 배열 요소를 하나씩 꺼내 li 로 만든다.
+        list.forEach((todo) => {
+          $todoList.insertAdjacentHTML("beforeend", `<li>${todo.text}</li>`);
+        });
+      }
+
+      //기존에 있던 목록으로 초기화.
+      let todos = loadTodos();
+      render(todos); // 페이지가 열리자마자 저장돼 있던 목록을 화면에 보여준다. (없으면 새로고침 시 빈 화면)
+
+      document.getElementById("addBtn").addEventListener("click", () => {
+        //localstorage에 저장.
+        //입력한 내용을 지워줘야함.
+
+        const text = $todoInput.value.trim();
+
+        if (!text) return;
+
+        //localstorage의 기존에 담겨있던 것을 가져오는 것.
+        //기존 투두 배열 + 추가된 투두.
+        // 스프레드(...todos)로 기존 항목을 펼치고 뒤에 새 항목을 붙인 '새 배열'을 만든다.
+        // Date.now() : 현재 시각(ms) 숫자 → 겹치지 않는 id 로 사용. () 를 빼면 함수 자체가 들어가고,
+        //              JSON.stringify 는 함수를 버리므로 저장할 때 id 가 사라진다.
+        // { text } 는 { text: text } 의 줄임말
+        todos = [...todos, { id: Date.now(), text }];
+
+        //저장.
+        //키가 같으면 덮어씌워짐. 키 + 저장할 값.(기존, 추가이기에 기존 값 자체가 사라지는 것도 아님.)
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+
+        render(todos);
+
+        //입력한 내용 지워주기.
+        $todoInput.value = "";
+      });
+
+      document.getElementById('resetBtn').addEventListener("click", () =>{
+        localStorage.removeItem(STORAGE_KEY);
+        todos = [];
+        render(todos);
+      })
+    </script>
+  </body>
+</html>

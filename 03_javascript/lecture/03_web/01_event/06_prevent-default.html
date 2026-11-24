@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>06_기본 동작 막기와 폼 제출</title>
+    <style>
+      section {
+        border: 1px solid #ccc;
+        padding: 12px;
+        margin: 12px 0;
+        width: 420px;
+      }
+      #log {
+        background: #f4f4f4;
+        padding: 10px;
+        min-height: 60px;
+        font-family: monospace;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>06. 기본 동작 막기와 폼 제출</h1>
+
+    <section>
+      <h3>1. 링크 이동 막기</h3>
+      <a href="https://www.google.com">클릭해도 이동하지 않는 a 태그</a>
+    </section>
+
+    <section>
+      <h3>2. 검증에 실패하면 전송 막기</h3>
+      <form
+        name="search"
+        method="GET"
+        action="https://search.naver.com/search.naver"
+      >
+        <input
+          type="text"
+          name="query"
+          placeholder="검색할 키워드를 입력하세요"
+        />
+        <button type="submit">네이버 검색하기</button>
+      </form>
+    </section>
+
+    <section>
+      <h3>3. 항상 막고 직접 처리하기</h3>
+<!-- form 안의 버튼은 기본값이 submit(제출.) 제출용이 아니면, type을 버튼으로해야한다. -->
+      <form name="login">
+        <input type="email" name="email" placeholder="이메일" />
+        <input type="password" name="password" placeholder="비밀번호" />
+        <button type="submit">로그인</button>
+        <button type="button" id="resetBtn">지우기</button>
+      </form>
+    </section>
+
+    <h3>실행 결과</h3>
+    <div id="log"></div>
+
+    <script>
+      const $log = document.getElementById("log");
+
+      function log(message) {
+        $log.insertAdjacentHTML("beforeend", `<div>${message}</div>`);
+        console.log(message);
+      }
+      /*
+       * [코드 흐름]
+       *  1. a 태그 클릭     → 핸들러 실행 → preventDefault → 페이지 이동 안 함
+       *  2. 검색 폼 제출    → 검색어가 비었을 때만 preventDefault → 비었으면 전송 취소, 있으면 네이버로 이동
+       *  3. 로그인 폼 제출  → 무조건 preventDefault → 새로고침 없이 JS 가 직접 값 검사·처리
+       *     지우기 버튼     → form.reset() 으로 입력칸 비우기
+       *
+       * [동작 원리]
+       *  - 일부 태그는 브라우저가 정해 둔 '기본 동작'이 있다.
+       *      a 클릭 → href 로 이동 / form 제출 → action 주소로 전송 + 페이지 새로고침
+       *  - 순서 : 내 핸들러가 먼저 실행 → 그 다음 브라우저가 기본 동작을 한다.
+       *    그래서 핸들러 안에서 e.preventDefault() 를 부르면 기본 동작이 취소된다.
+       *  - submit 이벤트는 버튼이 아니라 form 에 단다. (Enter 로 제출해도 잡힌다)
+       */
+
+      //1. 링크 이동 막기
+      document.querySelector("a").addEventListener("click", (e) => {
+        e.preventDefault();
+        log("링크 이동을 막았습니다");
+      });
+
+      //2. 검증에 실패할 때만 막기
+      document.forms.search.addEventListener("submit", (e) => {
+        const keyword = e.target.query.value.trim(); // e.target = form, form.query = name 이 query 인 input. trim() = 앞뒤 공백 제거
+
+        if (!keyword) {          // 빈 문자열 '' 은 falsy → !'' 는 true
+          e.preventDefault();
+          log("검색어가 비었습니다. 전송을 취소합니다");
+        }
+        // 검색어가 있으면 아무것도 안 막음 → 기본 동작대로 네이버 검색 페이지로 이동
+      });
+
+      //3. 항상 막고 직접 처리하기
+      document.forms.login.addEventListener("submit", (e) => {
+        e.preventDefault();      // 새로고침부터 막아야 아래 로그가 화면에 남는다.
+
+        const email = e.target.email.value.trim();
+        const password = e.target.password.value;
+
+        if (!email || !password) {
+          log("이메일과 비밀번호를 모두 입력해야 한다.");
+          return;
+        }
+
+        log(`서버로 보낼 값 : ${email}`);  //이게 서버로 요청을 보내게 되면, 닫는다. 직접처리.
+      });
+
+      // 지우기 버튼 : type="button" 이라 제출되지 않는다. id 는 HTML 과 똑같이 "resetBtn"
+      document.getElementById("resetBtn").addEventListener("click", ()=>{
+        document.forms.login.reset();
+        log("입력지움");
+      })
+    </script>
+  </body>
+</html>

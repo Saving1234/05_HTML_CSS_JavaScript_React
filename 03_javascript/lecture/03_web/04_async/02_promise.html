@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>02_Promise</title>
+    <style>
+      #log {
+        background: #f4f4f4;
+        padding: 10px;
+        min-height: 120px;
+        font-family: monospace;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>02. Promise</h1>
+
+    <button id="btn1">1초 뒤 성공하는 Promise</button>
+    <button id="btn2">1초 뒤 실패하는 Promise</button>
+    <button id="btn3">체인으로 이어붙이기</button>
+
+    <h3>실행 결과</h3>
+    <div id="log"></div>
+
+    <script>
+      const $log = document.getElementById("log");
+
+      function log(message) {
+        $log.insertAdjacentHTML("beforeend", `<div>${message}</div>`);
+        console.log(message);
+      }
+
+      // Promis : 지금 결과가 없지만, 나중에 주겠다는 약속을 담은 객체.
+      //성공하면 resolve, 실패하면 reject
+
+      function wait(ms, shouldFail = false) {
+        //자바 스크립트에도 클래스가 있다. 직접 만들 일은 없다. (fetch 등으로 보낼 때, promiss 형태로 온다.)
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            if (shouldFail) {
+              reject(new Error(`${ms}ms 후 실패했다.`));
+            } else {
+              resolve(`${ms}ms 후 성공했다.`);
+            }
+          }, ms);
+        });
+      }
+
+      //1. 결과 받기 then
+      document.getElementById("btn1").addEventListener("click", () => {
+        log("시작");
+        //프로미스 객체는 값이 들어왔을지, 아닐지 모름.
+        wait(1000).then((result) => {
+          log("성공 : " + result);
+        });
+        log("종료");
+      });
+
+      //실패시
+      document.getElementById("btn2").addEventListener("click", () => {
+        log("시작");
+        //프로미스 객체는 값이 들어왔을지, 아닐지 모름.
+        wait(1000).then((result) => {
+          log("성공 : " + result);
+        }).catch((error) => log("실패" + error.message))
+        .finally(() => log("finally는 성공 실패와 관계없이 실행"));
+        
+        
+        log("종료");
+      });
+
+
+    //fetch, axios. 
+    //then, catch 사용.
+
+      //체인. 위가 종료되어야, 아래 코드가 종료. 
+      // 비동기적인 코드르르 나열할 때.
+      document.getElementById("btn2").addEventListener("click", () => {
+        //프로미스 객체는 값이 들어왔을지, 아닐지 모름.
+        wait(500).then((r1) => {
+          log("1단계 : " + r1);
+          return wait(500);
+        })
+        .then((r2) => {
+              log("2단계 : " + r2);
+          return wait(500);
+        })
+        .then((r3) => {
+              log("3단계 : " + r3);
+          return wait(500);
+        })
+        .catch((error) => log("실패" + error.message))
+        .finally(() => log("finally는 성공 실패와 관계없이 실행"));
+        
+        
+        log("종료");
+      });
+
+    </script>
+  </body>
+</html>

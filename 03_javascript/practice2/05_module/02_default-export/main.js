@@ -12,7 +12,11 @@
 // TODO : import
 
 
-// console.log(toWon(1234567));                                  // 기대 : 1,234,567원
-// console.log(formatDate(new Date('2026-09-05T00:00:00')));     // 기대 : 2026-09-05
+console.log(toWon(1234567));                                  // 기대 : 1,234,567원
+console.log(formatDate(new Date('2026-09-05T00:00:00')));     // 기대 : 2026-09-05
 
 // [3] 차이 :
+
+import {toWon,formatDate} from "./formatter.js";
+
+
